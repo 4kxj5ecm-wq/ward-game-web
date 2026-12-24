@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>病棟の14日間</title>
-<meta name="claude:search" content="病棟の感染対策をテーマにした、斜め見下ろしのドット絵の経営シミュレーションゲーム(試作版)。感染対策の看護師になり、限られた予算と1日3回の行動で、ノロウイルスの広がりを14日間防ぐ。ブラウザで遊べる。">
+<meta name="claude:search" content="病棟の感染対策をテーマにした、斜め見下ろしのドット絵の経営シミュレーションゲーム(試作版)。感染対策の看護師になり、病棟を歩いて対応しながら、限られた予算で、ノロウイルスの広がりを14日間防ぐ。ブラウザで遊べる。">
 <meta property="og:image" content="https://4kxj5ecm-wq.github.io/ward-game-web/ward.jpg">
 <meta property="og:url" content="https://4kxj5ecm-wq.github.io/ward-game-web/">
 <meta name="robots" content="noindex">
@@ -39,9 +39,9 @@ small{font-size:13px;color:#555a50;line-height:1.5}
 <h1>病棟の14日間</h1>
 <p>あなたは感染対策の看護師です。見えないノロウイルスから、病棟を守ってください。</p>
 <ol>
-<li>毎朝、時間が止まります。記録を見て考えます</li>
-<li>下の4つのメニューから、1日3回まで行動します</li>
-<li>「1倍」か「3倍」を押すと、時間が進みます</li>
+<li>病棟の人や洗面台をタップすると、あなたが歩いて対応します</li>
+<li>行動力がたまったら、下の4つのメニューから大きな対策を打ちます</li>
+<li>黄色い「！」は困りごと。消える前にタップしましょう</li>
 </ol>
 <div class="bar" id="bar"><i></i></div>
 <button id="go" disabled>読み込み中</button>
@@ -49,13 +49,13 @@ small{font-size:13px;color:#555a50;line-height:1.5}
 </div>
 </div>
 <div id="turn">横向きにすると大きく遊べます</div>
-<script src="godot.js?v=2"></script>
+<script src="godot.js?v=3"></script>
 <script>
 {
 const $=id=>document.getElementById(id),go=$('go'),fill=$('bar').firstElementChild;
 // 通信量を減らすため、圧縮したファイルを読み込みながら展開する
-const packed={'index.wasm':['engine.bin?v=2','application/wasm',9394510],'index.pck':['game.bin?v=2','application/octet-stream',7140682]};
-const total=9394510+7140682;let got=0;
+const packed={'index.wasm':['engine.bin?v=3','application/wasm',9394510],'index.pck':['game.bin?v=3','application/octet-stream',7158457]};
+const total=9394510+7158457;let got=0;
 const plain=window.fetch.bind(window);
 const load=async([name,type])=>{
   const res=await plain(name);
@@ -65,7 +65,7 @@ const load=async([name,type])=>{
 };
 window.fetch=(url,opt)=>{const key=String(url.url||url).split('/').pop().split('?')[0];return packed[key]?load(packed[key]):plain(url,opt)};
 const fail=e=>{console.error(e);go.disabled=true;go.textContent='読み込めませんでした。ページを開き直してください'};
-const engine=new Engine({args:[],canvas:$('canvas'),canvasResizePolicy:2,executable:'index',mainPack:'index.pck',fileSizes:{'index.pck':7191328,'index.wasm':37686550},focusCanvas:true,ensureCrossOriginIsolationHeaders:false,gdextensionLibs:[]});
+const engine=new Engine({args:[],canvas:$('canvas'),canvasResizePolicy:2,executable:'index',mainPack:'index.pck',fileSizes:{'index.pck':7211856,'index.wasm':37686550},focusCanvas:true,ensureCrossOriginIsolationHeaders:false,gdextensionLibs:[]});
 Promise.all([engine.init('index'),engine.preloadFile('index.pck','index.pck')]).then(()=>{
   fill.style.width='100%';go.disabled=false;go.textContent='病棟へ行く';
 }).catch(fail);
