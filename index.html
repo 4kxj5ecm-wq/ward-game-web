@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>病棟の14日間</title>
+<meta name="claude:search" content="病棟の感染対策をテーマにした、斜め見下ろしのドット絵の経営シミュレーションゲーム(試作版)。感染対策の看護師になり、限られた予算と1日3回の行動で、ノロウイルスの広がりを14日間防ぐ。ブラウザで遊べる。">
+<meta property="og:image" content="https://4kxj5ecm-wq.github.io/ward-game-web/ward.jpg">
+<meta property="og:url" content="https://4kxj5ecm-wq.github.io/ward-game-web/">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="病棟の14日間">
+<meta property="og:description" content="見えないウイルスから病棟を守る、感染対策ゲームの試作版。スマホのブラウザで遊べます。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--grass:#6f9650;--deep:#23402f;--paper:#f7f2e4;--ink:#22302a;--red:#cf4a2c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--grass);color:var(--ink);font:17px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden}
+#canvas{position:fixed;inset:0;display:block;outline:none;touch-action:none}
+#intro{position:fixed;inset:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);background:var(--grass)}
+#intro[hidden]{display:none}
+.pic{background:url(ward.jpg) 42% center/cover;image-rendering:pixelated;min-height:200px}
+.txt{background:var(--paper);padding:28px 30px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.1;margin:0;color:var(--deep)}
+p,ol{margin:0}ol{padding-left:1.4em}li{margin:3px 0}
+.bar{height:14px;background:#d9d2bd;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--deep)}
+button{font:inherit;font-weight:700;font-size:20px;min-height:54px;border:0;border-radius:4px;background:var(--red);color:#fff;cursor:pointer}
+button:disabled{background:#8c8877;cursor:default}button:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+small{font-size:13px;color:#555a50;line-height:1.5}
+#turn{position:fixed;left:50%;bottom:16px;translate:-50% 0;background:var(--deep);color:#fff;padding:8px 16px;border-radius:4px;font-size:15px;white-space:nowrap;display:none}
+@media(max-width:700px){#intro{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(180px,34vh) auto}.txt{padding:20px;justify-content:flex-start}}
+@media(max-height:480px){.txt{padding:12px 20px;gap:6px;font-size:15px;line-height:1.45;justify-content:flex-start}h1{font-size:26px}button{min-height:46px}}
+@media(max-width:700px) and (orientation:portrait){body.play #turn{display:block}}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="ゲーム画面"></canvas>
+<div id="intro">
+<div class="pic" role="img" aria-label="斜め上から見たドット絵の病棟"></div>
+<div class="txt">
+<h1>病棟の14日間</h1>
+<p>あなたは感染対策の看護師です。見えないノロウイルスから、病棟を守ってください。</p>
+<ol>
+<li>毎朝、時間が止まります。記録を見て考えます</li>
+<li>下の4つのメニューから、1日3回まで行動します</li>
+<li>「1倍」か「3倍」を押すと、時間が進みます</li>
+</ol>
+<div class="bar" id="bar"><i></i></div>
+<button id="go" disabled>読み込み中</button>
+<small>1回10〜15分ほど。パソコンか、横向きのスマートフォン・タブレットで遊べます。途中の状態は保存されません。<br>試作版のフィクションです。数値は仮のもので、診断や治療、実際の感染対策の判断には使わないでください。人物の絵は画像生成AIで作成しました。</small>
+</div>
+</div>
+<div id="turn">横向きにすると大きく遊べます</div>
+<script src="godot.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),go=$('go'),fill=$('bar').firstElementChild;
+// 通信量を減らすため、圧縮したファイルを読み込みながら展開する
+const packed={'index.wasm':['engine.bin','application/wasm',9394510],'index.pck':['game.bin','application/octet-stream',7090792]};
+const total=9394510+7090792;let got=0;
+const plain=window.fetch.bind(window);
+const load=async([name,type])=>{
+  const res=await plain(name);
+  if(!res.ok)throw new Error(name+' '+res.status);
+  const count=new TransformStream({transform(c,ctl){got+=c.byteLength;const n=Math.min(100,Math.round(got/total*100));fill.style.width=n+'%';go.textContent='読み込み中 '+n+'%';ctl.enqueue(c)}});
+  return new Response(res.body.pipeThrough(count).pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':type}});
+};
+window.fetch=(url,opt)=>{const key=String(url.url||url).split('/').pop().split('?')[0];return packed[key]?load(packed[key]):plain(url,opt)};
+const fail=e=>{console.error(e);go.disabled=true;go.textContent='読み込めませんでした。ページを開き直してください'};
+const engine=new Engine({args:[],canvas:$('canvas'),canvasResizePolicy:2,executable:'index',mainPack:'index.pck',fileSizes:{'index.pck':7127712,'index.wasm':37686550},focusCanvas:true,ensureCrossOriginIsolationHeaders:false,gdextensionLibs:[]});
+Promise.all([engine.init('index'),engine.preloadFile('index.pck','index.pck')]).then(()=>{
+  fill.style.width='100%';go.disabled=false;go.textContent='病棟へ行く';
+}).catch(fail);
+go.addEventListener('click',()=>{
+  go.disabled=true;go.textContent='準備中';
+  // スマートフォンでは全画面と横向きにする(対応していない機種ではそのまま)
+  if(matchMedia('(pointer:coarse)').matches){const f=document.documentElement.requestFullscreen?.();f?.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}
+  engine.start({args:['--main-pack','index.pck','--audio-driver','Dummy']}).then(()=>{$('intro').hidden=true;document.body.classList.add('play');$('canvas').focus()}).catch(fail);
+});
+}
+</script>
+</body>
+</html>
