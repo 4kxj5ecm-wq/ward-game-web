@@ -49,13 +49,13 @@ small{font-size:13px;color:#555a50;line-height:1.5}
 </div>
 </div>
 <div id="turn">横向きにすると大きく遊べます</div>
-<script src="godot.js?v=6"></script>
+<script src="godot.js?v=7"></script>
 <script>
 {
 const $=id=>document.getElementById(id),go=$('go'),fill=$('bar').firstElementChild;
 // 通信量を減らすため、圧縮したファイルを読み込みながら展開する
-const packed={'index.wasm':['engine.bin?v=6','application/wasm',9394510],'index.pck':['game.bin?v=6','application/octet-stream',7194106]};
-const total=9394510+7194106;let got=0;
+const packed={'index.wasm':['engine.bin?v=7','application/wasm',9394510],'index.pck':['game.bin?v=7','application/octet-stream',7194262]};
+const total=9394510+7194262;let got=0;
 const plain=window.fetch.bind(window);
 const load=async([name,type])=>{
   const res=await plain(name);
@@ -65,7 +65,7 @@ const load=async([name,type])=>{
 };
 window.fetch=(url,opt)=>{const key=String(url.url||url).split('/').pop().split('?')[0];return packed[key]?load(packed[key]):plain(url,opt)};
 const fail=e=>{console.error(e);go.disabled=true;go.textContent='読み込めませんでした。ページを開き直してください'};
-const engine=new Engine({args:[],canvas:$('canvas'),canvasResizePolicy:2,executable:'index',mainPack:'index.pck',fileSizes:{'index.pck':7257196,'index.wasm':37686550},focusCanvas:true,ensureCrossOriginIsolationHeaders:false,gdextensionLibs:[]});
+const engine=new Engine({args:[],canvas:$('canvas'),canvasResizePolicy:2,executable:'index',mainPack:'index.pck',fileSizes:{'index.pck':7257340,'index.wasm':37686550},focusCanvas:true,ensureCrossOriginIsolationHeaders:false,gdextensionLibs:[]});
 Promise.all([engine.init('index'),engine.preloadFile('index.pck','index.pck')]).then(()=>{
   fill.style.width='100%';go.disabled=false;go.textContent='病棟へ行く';
 }).catch(fail);
