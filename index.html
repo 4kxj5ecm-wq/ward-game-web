@@ -39,23 +39,23 @@ small{font-size:13px;color:#555a50;line-height:1.5}
 <h1>病棟の14日間</h1>
 <p>あなたは感染対策の看護師です。見えないノロウイルスから、病棟を守ってください。</p>
 <ol>
-<li>床を押すと歩き、人や洗面台を押すと対応します。最初に2〜3分の練習があります</li>
-<li>行動力がたまったら、下の4つのメニューから大きな対策を打ちます</li>
-<li>黄色い「！」は困りごと。消える前にタップしましょう</li>
+<li>「！」が出たら押す</li>
+<li>「あなた」が歩いて対応する</li>
+<li>7日間、8人にうつる前に守りきる</li>
 </ol>
 <div class="bar" id="bar"><i></i></div>
 <button id="go" disabled>読み込み中</button>
-<small>1回15〜20分ほど。パソコンか、横向きのスマートフォン・タブレットで遊べます。途中の状態は保存されません。<br>試作版のフィクションです。数値は仮のもので、診断や治療、実際の感染対策の判断には使わないでください。人物の絵は画像生成AIで作成しました。</small>
+<small>1回7分ほど（くわしいモードは15〜20分）。パソコンか、横向きのスマートフォン・タブレットで遊べます。途中の状態は保存されません。<br>試作版のフィクションです。数値は仮のもので、診断や治療、実際の感染対策の判断には使わないでください。人物の絵は画像生成AIで作成しました。</small>
 </div>
 </div>
 <div id="turn">横向きにすると大きく遊べます</div>
-<script src="godot.js?v=5"></script>
+<script src="godot.js?v=6"></script>
 <script>
 {
 const $=id=>document.getElementById(id),go=$('go'),fill=$('bar').firstElementChild;
 // 通信量を減らすため、圧縮したファイルを読み込みながら展開する
-const packed={'index.wasm':['engine.bin?v=5','application/wasm',9394510],'index.pck':['game.bin?v=5','application/octet-stream',7181952]};
-const total=9394510+7181952;let got=0;
+const packed={'index.wasm':['engine.bin?v=6','application/wasm',9394510],'index.pck':['game.bin?v=6','application/octet-stream',7194106]};
+const total=9394510+7194106;let got=0;
 const plain=window.fetch.bind(window);
 const load=async([name,type])=>{
   const res=await plain(name);
@@ -65,7 +65,7 @@ const load=async([name,type])=>{
 };
 window.fetch=(url,opt)=>{const key=String(url.url||url).split('/').pop().split('?')[0];return packed[key]?load(packed[key]):plain(url,opt)};
 const fail=e=>{console.error(e);go.disabled=true;go.textContent='読み込めませんでした。ページを開き直してください'};
-const engine=new Engine({args:[],canvas:$('canvas'),canvasResizePolicy:2,executable:'index',mainPack:'index.pck',fileSizes:{'index.pck':7241108,'index.wasm':37686550},focusCanvas:true,ensureCrossOriginIsolationHeaders:false,gdextensionLibs:[]});
+const engine=new Engine({args:[],canvas:$('canvas'),canvasResizePolicy:2,executable:'index',mainPack:'index.pck',fileSizes:{'index.pck':7257196,'index.wasm':37686550},focusCanvas:true,ensureCrossOriginIsolationHeaders:false,gdextensionLibs:[]});
 Promise.all([engine.init('index'),engine.preloadFile('index.pck','index.pck')]).then(()=>{
   fill.style.width='100%';go.disabled=false;go.textContent='病棟へ行く';
 }).catch(fail);
